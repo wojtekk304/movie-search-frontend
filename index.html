@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Search Database</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        h1 {
+            color: #444;
+        }
+
+        p {
+            margin-bottom: 20px;
+        }
+
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 25px;
+            background-color: #fff;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 Movie Search</h1>
+    <p>Welcome to the Movie Search Database. Use the search bar to filter movies by genre or show all available titles.</p>
+
+    <div class="controls">
+        <input type="text" id="genreInput" placeholder="Enter genre (e.g. comedy)">
+        <button onclick="searchByGenre()">Search Genre</button>
+        <button onclick="showAll()">Show All</button>
+    </div>
+
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>Film</th>
+                <th>Genre</th>
+                <th>Lead Studio</th>
+                <th>Audience %</th>
+                <th>Profitability</th>
+                <th>Rotten Tomatoes %</th>
+                <th>Worldwide Gross</th>
+                <th>Year</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        const API_URL = "https://movie-search-production-95dd.up.railway.app/api/movies";
+
+        async function searchByGenre() {
+            let genre = document.getElementById("genreInput").value.trim();
+            if (!genre) return;
+
+            // Capitalize first letter (quick fix for case sensitivity)
+            genre = genre.charAt(0).toUpperCase() + genre.slice(1).toLowerCase();
+
+            try {
+                const res = await fetch(`${API_URL}?genre=${genre}`);
+                const data = await res.json();
+                populateTable(data);
+            } catch (err) {
+                console.error("Error fetching data:", err);
+            }
+        }
+
+        async function showAll() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                populateTable(data);
+            } catch (err) {
+                console.error("Error fetching data:", err);
+            }
+        }
+
+        function populateTable(data) {
+            const tbody = document.querySelector("#resultsTable tbody");
+            tbody.innerHTML = "";
+
+            if (data.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='8'>No results found.</td></tr>";
+                return;
+            }
+
+            data.forEach(movie => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${movie.Film}</td>
+                    <td>${movie.Genre}</td>
+                    <td>${movie.Lead_Studio}</td>
+                    <td>${movie.Audience_Score}</td>
+                    <td>${movie.Profitability}</td>
+                    <td>${movie.Rotten_Tomatoes}</td>
+                    <td>${movie.Worldwide_Gross}</td>
+                    <td>${movie.Year}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
